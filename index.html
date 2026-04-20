@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDS AT&T Onboarding</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f4f6f9;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .header {
+    background: #1a2744;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .header img {
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  .header h1 {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 600;
+    margin-top: 1rem;
+    letter-spacing: -0.3px;
+  }
+
+  .form-body {
+    padding: 2rem;
+  }
+
+  .field {
+    margin-bottom: 1.25rem;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .req { color: #e24b4a; }
+
+  input[type=text],
+  input[type=email],
+  input[type=tel],
+  input[type=date],
+  input[type=password],
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    border: 1.5px solid #e0e4ec;
+    border-radius: 10px;
+    background: #fafbfc;
+    color: #1a1a2e;
+    outline: none;
+    transition: border 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    background: #fff;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .addr-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .section-divider {
+    border: none;
+    border-top: 1.5px solid #f0f2f7;
+    margin: 1.75rem 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #2563eb;
+    margin-bottom: 1rem;
+  }
+
+  .file-zone {
+    border: 2px dashed #d0d7e8;
+    border-radius: 10px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    background: #f8f9fd;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .file-zone:hover { border-color: #2563eb; background: #eef3ff; }
+
+  .file-zone svg { color: #9ca3af; }
+
+  .file-zone p {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 6px;
+  }
+
+  .file-zone .file-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #2563eb;
+    margin-top: 6px;
+  }
+
+  .file-note {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  input[type=file] { display: none; }
+
+  .sig-area {
+    border: 1.5px solid #e0e4ec;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fafbfc;
+  }
+
+  #sigCanvas {
+    display: block;
+    width: 100%;
+    height: 150px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .sig-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 10px;
+    border-top: 1px solid #f0f2f7;
+  }
+
+  .clear-btn {
+    font-size: 13px;
+    color: #e24b4a;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 8px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: #1a2744;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    letter-spacing: 0.3px;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .submit-btn:hover { background: #2d3f6b; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  .toast {
+    display: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 1rem;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .toast.success { background: #ecfdf5; color: #065f46; display: block; }
+  .toast.error { background: #fef2f2; color: #991b1b; display: block; }
+
+  .links {
+    text-align: center;
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 1.25rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .links a { color: #2563eb; text-decoration: none; }
+
+  @media (max-width: 500px) {
+    .row, .addr-group { grid-template-columns: 1fr; }
+    .form-body { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <img src="https://images.leadconnectorhq.com/image/f_webp/q_85/r_1000/u_https://storage.googleapis.com/highlevel-backend.appspot.com/location/j3GRAXBvkUIoRoNgkqQe/form/WfoxDLSGeAsuHpIBxefW/d71723fe-f5b5-4326-a8c9-d63fbee10dae.png" alt="NDS AT&T Onboarding" onerror="this.style.display='none'">
+    <h1>NDS AT&T Onboarding</h1>
+  </div>
+
+  <div class="form-body">
+
+    <p class="section-label">Personal Information</p>
+    <div class="row">
+      <div class="field"><label>First Name <span class="req">*</span></label><input type="text" id="firstName" placeholder="First name"></div>
+      <div class="field"><label>Last Name <span class="req">*</span></label><input type="text" id="lastName" placeholder="Last name"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Phone <span class="req">*</span></label><input type="tel" id="phone" placeholder="(000) 000-0000"></div>
+      <div class="field"><label>Email <span class="req">*</span></label><input type="email" id="email" placeholder="email@example.com"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Date of Birth <span class="req">*</span></label><input type="date" id="dob"></div>
+      <div class="field"><label>Social Security Number <span class="req">*</span></label><input type="password" id="ssn" placeholder="XXX-XX-XXXX" maxlength="11"></div>
+    </div>
+
+    <hr class="section-divider">
+    <p class="section-label">Address</p>
+    <div class="field">
+      <label>Street Address <span class="req">*</span></label>
+      <input type="text" id="street" placeholder="Street Address">
+      <div class="addr-group">
+        <input type="text" id="city" placeholder="City">
+        <input type="text" id="state" placeholder="State">
+        <select id="country">
+          <option value="">Country</option>
+          <option>United States</option>
+          <option>Canada</option>
+          <option>Mexico</option>
+          <option>United Kingdom</option>
+          <option>Other</option>
+        </select>
+        <input type="text" id="zip" placeholder="Postal Code">
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <p class="section-label">Documents</p>
+
+    <div class="field">
+      <label>Professional Headshot / Badge Photo <span class="req">*</span></label>
+      <div class="file-zone" onclick="document.getElementById('headshot').click()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Click to upload photo</p>
+        <div class="file-name" id="headshot-name"></div>
+      </div>
+      <p class="file-note">No HATS, SUNGLASSES, or HEADPHONES. NO FILTERS. Must be against a BLANK wall. This photo will be used for your badge.</p>
+      <input type="file" id="headshot" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" onchange="document.getElementById('headshot-name').textContent=this.files[0]?.name||''">
+    </div>
+
+    <div class="field">
+      <label>Valid Government ID <span class="req">*</span></label>
+      <div class="file-zone" onclick="document.getElementById('govid').click()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <p>Click to upload ID</p>
+        <div class="file-name" id="govid-name"></div>
+      </div>
+      <p class="file-note">All four corners must be visible. Must be VALID and clearly readable.</p>
+      <input type="file" id="govid" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" onchange="document.getElementById('govid-name').textContent=this.files[0]?.name||''">
+    </div>
+
+    <hr class="section-divider">
+    <p class="section-label">Position Details</p>
+
+    <div class="field">
+      <label>What are you applying for? <span class="req">*</span></label>
+      <select id="role">
+        <option value="">Select role...</option>
+        <option>Neighborhood Field Sales</option>
+        <option>Call Center Lead Gen</option>
+        <option>B2B Representative</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Shirt Size <span class="req">*</span></label>
+        <select id="shirt">
+          <option value="">Select size...</option>
+          <option>Small</option>
+          <option>Medium</option>
+          <option>Large</option>
+          <option>XL</option>
+          <option>2XL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Working Location <span class="req">*</span></label>
+        <select id="location">
+          <option value="">Select location...</option>
+          <option>Mobile, AL</option>
+          <option>Oklahoma City, OK</option>
+          <option>Houston, TX</option>
+          <option>Pensacola, FL</option>
+          <option>Biloxi, MS</option>
+          <option>St. Louis, MO</option>
+          <option>Charlotte, NC</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Who is your Manager? <span class="req">*</span></label>
+      <input type="text" id="manager" placeholder="Manager's name">
+    </div>
+
+    <hr class="section-divider">
+    <p class="section-label">Signature</p>
+
+    <div class="field">
+      <label>Applicant Signature <span class="req">*</span></label>
+      <div class="sig-area">
+        <canvas id="sigCanvas"></canvas>
+        <div class="sig-toolbar"><button class="clear-btn" onclick="clearSig()">Clear</button></div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">Complete</button>
+    <div class="toast" id="toast"></div>
+    <div class="links"><a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></div>
+
+  </div>
+</div>
+
+<script>
+  emailjs.init('XgVix0azMAzUENlCx');
+
+  const canvas = document.getElementById('sigCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 640;
+  canvas.height = 150;
+  let drawing = false, hasSig = false;
+  ctx.strokeStyle = '#1a1a2e';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / r.width;
+    const scaleY = canvas.height / r.height;
+    const src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - r.left) * scaleX, y: (src.clientY - r.top) * scaleY };
+  }
+
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseleave', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+
+  function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSig = false; }
+
+  function v(id) { return document.getElementById(id)?.value?.trim() || ''; }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    setTimeout(() => { t.className = 'toast'; }, 6000);
+  }
+
+  async function submitForm() {
+    const required = ['firstName','lastName','phone','email','dob','ssn','street','city','state','country','zip','role','shirt','location','manager'];
+    for (const id of required) {
+      if (!v(id)) {
+        showToast('Please fill in all required fields.', 'error');
+        document.getElementById(id).focus();
+        return;
+      }
+    }
+    if (!document.getElementById('headshot').files.length) { showToast('Please upload your headshot photo.', 'error'); return; }
+    if (!document.getElementById('govid').files.length) { showToast('Please upload your government ID.', 'error'); return; }
+    if (!hasSig) { showToast('Please provide your signature.', 'error'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const templateParams = {
+      to_email: 'zack.attfiber@gmail.com',
+      submitted_at: new Date().toLocaleString(),
+      first_name: v('firstName'),
+      last_name: v('lastName'),
+      phone: v('phone'),
+      email: v('email'),
+      dob: v('dob'),
+      ssn: v('ssn'),
+      address: `${v('street')}, ${v('city')}, ${v('state')} ${v('zip')}, ${v('country')}`,
+      role: v('role'),
+      shirt_size: v('shirt'),
+      location: v('location'),
+      manager: v('manager'),
+      headshot_file: document.getElementById('headshot').files[0]?.name || 'N/A',
+      govid_file: document.getElementById('govid').files[0]?.name || 'N/A',
+    };
+
+    try {
+      await emailjs.send('service_txyzelo', 'template_bllrs1e', templateParams);
+      showToast('Form submitted successfully! Thank you.', 'success');
+      btn.textContent = 'Submitted ✓';
+    } catch (err) {
+      console.error(err);
+      showToast('Submission failed. Please try again.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Complete';
+    }
+  }
+</script>
+</body>
+</html>
